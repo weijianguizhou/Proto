@@ -16,6 +16,7 @@ class QDropEvent;
 
 namespace proto {
 class SceneRenderer;
+struct ParseResult;
 }
 
 class MainWindow : public QMainWindow {
@@ -39,9 +40,12 @@ private:
     void createMenus();
     void createToolBar();
     void openUrdfDialog();
+    void openMjcfDialog();
     void openObjDialog();
     void loadUrdf(const QString& path);
+    void loadMjcf(const QString& path);
     void loadObj(const QString& path);
+    void finishLoad(const proto::ParseResult& result);
     void fitView();
     void applyView(proto::ViewPreset preset);
     void showWarnings(const QStringList& warnings);
@@ -53,6 +57,7 @@ private:
     QString lastDirectory_;
 
     QAction* openUrdfAction_{nullptr};
+    QAction* openMjcfAction_{nullptr};
     QAction* openObjAction_{nullptr};
     QAction* fitAction_{nullptr};
     QAction* gridAction_{nullptr};

@@ -182,3 +182,19 @@ QIcon IconFactory::document(const QColor& color) {
     });
     return QIcon(pixmap);
 }
+
+QIcon IconFactory::robot(const QColor& color) {
+    const QPixmap pixmap = renderIcon([&](QPainter& painter) {
+        painter.setPen(QPen(color, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter.setBrush(Qt::NoBrush);
+        painter.drawLine(QPointF(6.0, 18.0), QPointF(11.0, 11.0));
+        painter.drawLine(QPointF(11.0, 11.0), QPointF(18.0, 15.0));
+
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(color);
+        painter.drawEllipse(QPointF(6.0, 18.0), 2.2, 2.2);
+        painter.drawEllipse(QPointF(11.0, 11.0), 2.2, 2.2);
+        painter.drawEllipse(QPointF(18.0, 15.0), 2.2, 2.2);
+    });
+    return QIcon(pixmap);
+}

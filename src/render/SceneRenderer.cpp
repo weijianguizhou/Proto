@@ -163,12 +163,15 @@ vtkSmartPointer<vtkPolyData> SceneRenderer::makePrimitive(const Geometry& geomet
         return source->GetOutput();
     }
 
-    if (geometry.type == GeometryType::Cylinder) {
+    if (geometry.type == GeometryType::Cylinder || geometry.type == GeometryType::Capsule) {
         vtkNew<vtkCylinderSource> source;
         source->SetRadius(std::max(geometry.radius, 1e-6));
         source->SetHeight(std::max(geometry.length, 1e-6));
         source->SetResolution(48);
         source->CappingOn();
+        if (geometry.type == GeometryType::Capsule) {
+            source->SetCapsuleCap(true);
+        }
         source->Update();
 
         // VTK cylinders are aligned with +Y; URDF cylinders are aligned with +Z.

@@ -12,15 +12,16 @@
 
 ![Unitree Go2](docs/screenshot.png)
 
-- 基于 Qt + VTK 的桌面窗口，带图标工具栏：打开 URDF / 网格、适配视图、前/后/左/右/顶/底/等轴测视角、网格与坐标轴开关；
+- 基于 Qt + VTK 的桌面窗口，带图标工具栏：打开 URDF / MJCF / 网格、适配视图、前/后/左/右/顶/底/等轴测视角、网格与坐标轴开关；
 - 内嵌 3D 视图（旋转 / 缩放 / 平移），支持拖拽文件打开；
 - 快捷键：`R` 适配视图，`G` 网格，`A` 坐标轴，`Ctrl+1`…`Ctrl+7` 切换视角；
 - 打开 URDF：解析 `<visual>`（mesh / box / cylinder / sphere）、材质颜色，并按关节树在零位姿装配；
+- 打开 MJCF：解析 `worldbody` / `body` / `joint` / `geom` / `asset` / `default`，支持 mesh、box、cylinder、capsule、sphere、ellipsoid，按零位姿装配；
 - 打开 OBJ / STL：作为独立网格显示；
 - 支持 `package://`、`file://` 和相对路径的网格解析；
 - 提供 `--screenshot`、`--screenshot-window`、`--view` 参数，便于无界面验证与截图。
 
-尚未包含：CSV 回放、动画、关节交互、MJCF、STEP、DAE、实时数据流。
+尚未包含：CSV 回放、动画、关节交互、STEP、DAE、实时数据流。
 
 ## 构建（Debian 13）
 
@@ -48,20 +49,23 @@ sudo apt install fonts-wqy-microhei   # 或 fonts-noto-cjk
 ```bash
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build
-./build/proto examples/unitree_go2/go2.urdf    # 或直接打开 .obj / .stl
+./build/proto examples/unitree_go2/go2.xml     # MJCF
+./build/proto examples/unitree_go2/go2.urdf    # 同一模型的 URDF 版本
 ```
 
-无界面环境下可先验证 URDF 解析与零位姿装配：
+无界面环境下可先验证解析与零位姿装配：
 
 ```bash
-./build/proto_urdf_check examples/unitree_go2/go2.urdf
+./build/proto_model_check examples/unitree_go2/go2.xml
+./build/proto_model_check examples/unitree_go2/go2.urdf
 ```
 
 ## 示例模型
 
-`examples/unitree_go2/` 是宇树 Go2 的 visual-only 示例，网格为 OBJ，便于验证
-v0.1 的 URDF + OBJ 流程。来源与许可见该目录下的 `NOTICE.md` 和 `LICENSE`
-（BSD-3-Clause，Unitree Robotics / MuJoCo Menagerie）。
+`examples/unitree_go2/` 是宇树 Go2 的 visual-only 示例，同时提供 MJCF
+（`go2.xml`，直接来自 MuJoCo Menagerie）和 URDF（`go2.urdf`）两种描述，网格为
+OBJ，便于对比验证两条导入路径。来源与许可见该目录下的 `NOTICE.md` 和
+`LICENSE`（BSD-3-Clause，Unitree Robotics / MuJoCo Menagerie）。
 
 ## 开发环境
 
@@ -74,7 +78,7 @@ v0.1 的 URDF + OBJ 流程。来源与许可见该目录下的 `NOTICE.md` 和 `
 src/
   app/      Qt 主窗口
   core/     不依赖 Qt/VTK 的模型、变换与零位姿装配
-  io/       URDF 解析、网格加载、路径解析
+  io/       URDF / MJCF 解析、网格加载、路径解析
   render/   VTK 场景与 actor 管理
 examples/   示例模型
 scripts/    示例 URDF 生成脚本

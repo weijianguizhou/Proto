@@ -1,6 +1,8 @@
 #include "app/MainWindow.h"
 
 #include "app/IconFactory.h"
+#include "io/MjcfParser.h"
+#include "io/ParseResult.h"
 #include "io/UrdfParser.h"
 #include "render/SceneRenderer.h"
 
@@ -62,6 +64,12 @@ void MainWindow::createActions() {
     openUrdfAction_->setStatusTip(tr("打开 URDF 模型文件"));
     openUrdfAction_->setToolTip(tr("打开 URDF 模型文件 (Ctrl+U)"));
     connect(openUrdfAction_, &QAction::triggered, this, &MainWindow::openUrdfDialog);
+
+    openMjcfAction_ = new QAction(IconFactory::robot(iconColor), tr("打开 MJCF…"), this);
+    openMjcfAction_->setShortcut(QKeySequence(QStringLiteral("Ctrl+M")));
+    openMjcfAction_->setStatusTip(tr("打开 MuJoCo MJCF 模型文件"));
+    openMjcfAction_->setToolTip(tr("打开 MuJoCo MJCF 模型文件 (Ctrl+M)"));
+    connect(openMjcfAction_, &QAction::triggered, this, &MainWindow::openMjcfDialog);
 
     openObjAction_ = new QAction(IconFactory::mesh(iconColor), tr("打开 OBJ / STL…"), this);
     openObjAction_->setShortcut(QKeySequence(QStringLiteral("Ctrl+O")));
@@ -126,6 +134,7 @@ void MainWindow::createActions() {
 void MainWindow::createMenus() {
     QMenu* fileMenu = menuBar()->addMenu(tr("文件(&F)"));
     fileMenu->addAction(openUrdfAction_);
+    fileMenu->addAction(openMjcfAction_);
     fileMenu->addAction(openObjAction_);
     fileMenu->addSeparator();
 
@@ -169,6 +178,7 @@ void MainWindow::createToolBar() {
     toolbar->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
 
     toolbar->addAction(openUrdfAction_);
+    toolbar->addAction(openMjcfAction_);
     toolbar->addAction(openObjAction_);
     toolbar->addSeparator();
     toolbar->addAction(fitAction_);
@@ -199,6 +209,15 @@ void MainWindow::openUrdfDialog() {
     }
 }
 
+void MainWindow::openMjcfDialog() {
+    const QString path = QFileDialog::getOpenFileName(
+        this, tr("打开 MJCF"), lastDirectory_, tr("MJCF 文件 (*.xml *.mjcf);;所有文件 (*)"));
+    if (!path.isEmpty()) {
+        lastDirectory_ = QFileInfo(path).absolutePath();
+        loadMjcf(path);
+    }
+}
+
 void MainWindow::openObjDialog() {
     const QString path = QFileDialog::getOpenFileName(
         this, tr("打开网格"), lastDirectory_, tr("网格文件 (*.obj *.stl);;所有文件 (*)"));
@@ -215,20 +234,29 @@ bool MainWindow::openFile(const QString& path) {
         loadUrdf(path);
         return true;
     }
+    if (suffix == QStringLiteral("mjcf") || suffix == QStringLiteral("xml")) {
+        loadMjcf(path);
+        return true;
+    }
     if (suffix == QStringLiteral("obj") || suffix == QStringLiteral("stl")) {
         loadObj(path);
         return true;
     }
 
     QMessageBox::warning(this, tr("不支持的格式"),
-                         tr("当前仅支持 .urdf、.obj、.stl 文件：\n%1").arg(path));
+                         tr("当前仅支持 .urdf、.xml/.mjcf、.obj、.stl 文件：\n%1").arg(path));
     return false;
 }
 
 void MainWindow::loadUrdf(const QString& path) {
-    const proto::UrdfParseResult result =
-        proto::parseUrdf(std::filesystem::path(path.toStdString()));
+    finishLoad(proto::parseUrdf(std::filesystem::path(path.toStdString())));
+}
 
+void MainWindow::loadMjcf(const QString& path) {
+    finishLoad(proto::parseMjcf(std::filesystem::path(path.toStdString())));
+}
+
+void MainWindow::finishLoad(const proto::ParseResult& result) {
     if (!result.ok) {
         QMessageBox::critical(this, tr("加载失败"), QString::fromStdString(result.error));
         return;
@@ -349,7 +377,8 @@ void MainWindow::dragEnterEvent(QDragEnterEvent* event) {
     }
 
     const QString suffix = QFileInfo(event->mimeData()->urls().first().toLocalFile()).suffix().toLower();
-    if (suffix == QStringLiteral("urdf") || suffix == QStringLiteral("obj") ||
+    if (suffix == QStringLiteral("urdf") || suffix == QStringLiteral("mjcf") ||
+        suffix == QStringLiteral("xml") || suffix == QStringLiteral("obj") ||
         suffix == QStringLiteral("stl")) {
         event->acceptProposedAction();
     } else {

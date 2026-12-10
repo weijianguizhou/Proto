@@ -30,3 +30,6 @@ compile_commands.json
 .DS_Store
 *.log
 *:Zone.Identifier
+
+# clangd / 工具缓存
+.cache/

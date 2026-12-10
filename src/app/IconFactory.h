@@ -13,4 +13,5 @@ public:
     static QIcon axes(const QColor& color);
     static QIcon mesh(const QColor& color);
     static QIcon document(const QColor& color);
+    static QIcon robot(const QColor& color);
 };

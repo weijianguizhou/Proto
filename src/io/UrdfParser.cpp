@@ -61,8 +61,8 @@ void addWarning(Model& model, const std::string& message) { model.warnings.push_
 
 } // namespace
 
-UrdfParseResult parseUrdf(const std::filesystem::path& path) {
-    UrdfParseResult result;
+ParseResult parseUrdf(const std::filesystem::path& path) {
+    ParseResult result;
 
     tinyxml2::XMLDocument document;
     const tinyxml2::XMLError loadError = document.LoadFile(path.string().c_str());

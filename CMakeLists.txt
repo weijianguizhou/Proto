@@ -51,6 +51,9 @@ add_executable(proto
     src/core/ViewPreset.h
     src/io/MeshLoader.cpp
     src/io/MeshLoader.h
+    src/io/MjcfParser.cpp
+    src/io/MjcfParser.h
+    src/io/ParseResult.h
     src/io/PathResolver.cpp
     src/io/PathResolver.h
     src/io/UrdfParser.cpp
@@ -71,22 +74,26 @@ target_link_libraries(proto PRIVATE
 vtk_module_autoinit(TARGETS proto MODULES ${VTK_LIBRARIES})
 
 # Headless parser/kinematics check (no Qt/VTK), useful in CI and on servers.
-add_executable(proto_urdf_check
-    tests/urdf_check.cpp
+add_executable(proto_model_check
+    tests/model_check.cpp
     src/core/Model.cpp
     src/core/Model.h
     src/core/Transform.h
+    src/io/MjcfParser.cpp
+    src/io/MjcfParser.h
+    src/io/ParseResult.h
     src/io/PathResolver.cpp
     src/io/PathResolver.h
     src/io/UrdfParser.cpp
     src/io/UrdfParser.h
 )
-target_include_directories(proto_urdf_check PRIVATE src)
-target_link_libraries(proto_urdf_check PRIVATE tinyxml2::tinyxml2)
+target_include_directories(proto_model_check PRIVATE src)
+target_link_libraries(proto_model_check PRIVATE tinyxml2::tinyxml2)
 
 enable_testing()
-add_test(NAME urdf_go2 COMMAND proto_urdf_check ${CMAKE_SOURCE_DIR}/examples/unitree_go2/go2.urdf)
-add_test(NAME urdf_primitives COMMAND proto_urdf_check ${CMAKE_SOURCE_DIR}/examples/primitives.urdf)
+add_test(NAME urdf_go2 COMMAND proto_model_check ${CMAKE_SOURCE_DIR}/examples/unitree_go2/go2.urdf)
+add_test(NAME mjcf_go2 COMMAND proto_model_check ${CMAKE_SOURCE_DIR}/examples/unitree_go2/go2.xml)
+add_test(NAME urdf_primitives COMMAND proto_model_check ${CMAKE_SOURCE_DIR}/examples/primitives.urdf)
 
 include(GNUInstallDirs)
 install(TARGETS proto RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})

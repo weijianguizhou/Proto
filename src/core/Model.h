@@ -18,6 +18,7 @@ enum class GeometryType {
     Mesh,
     Box,
     Cylinder,
+    Capsule,
     Sphere,
 };
 
