@@ -6,6 +6,12 @@
 
 本项目旨在构建一个面向多体系统动力学求解器的实时模型显示与后处理平台。
 
+## 下载
+
+- 发布页（Windows 64 位免安装包）：<https://github.com/weijianguizhou/Proto/releases>
+- 项目主页：<https://weijianguizhou.github.io/Proto/>
+- 更新记录：[CHANGELOG.md](CHANGELOG.md)
+
 ## 名称寓意
 
 **Proto** 取自 *prototype*（原型、雏形），也带有“最初的、基础的”之意。

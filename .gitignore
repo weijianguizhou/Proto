@@ -1,6 +1,9 @@
 # 构建目录
 build/
 out/
+
+# 发布产物
+dist/
 .deps/
 cmake-build-*/
 CMakeFiles/

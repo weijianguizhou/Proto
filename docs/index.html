@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proto — 多体系统实时模型显示与后处理平台</title>
+  <meta name="description" content="Proto 是一个面向多体系统动力学求解器的实时模型显示与后处理平台：读取 URDF / MJCF 模型，交互式 3D 浏览，命令行截图，Windows 免安装可用。">
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Proto — 多体系统实时模型显示与后处理平台">
+  <meta property="og:description" content="把模型装配、渲染、回放这些重复的工程工作收进一个轻量平台。">
+  <meta property="og:image" content="https://weijianguizhou.github.io/Proto/screenshot.png">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">
+    <img src="logo.png" alt="Proto logo">
+    <span>Proto</span>
+  </a>
+  <nav class="links">
+    <a href="#features">功能</a>
+    <a href="#start">快速开始</a>
+    <a href="#download">下载</a>
+    <a href="https://github.com/weijianguizhou/Proto" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">面向多体系统动力学</p>
+      <h1>把模型装配、渲染、回放<br>收进一个轻量平台</h1>
+      <p class="lead">
+        Proto 取自 <em>prototype</em>（原型、雏形）。它让科研人员和学生不必从零搭建可视化工具，
+        而是把时间留给真正重要的事——动力学算法的开发、验证，以及论文写作。
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/weijianguizhou/Proto/releases/latest">
+          下载 Windows 版
+        </a>
+        <a class="btn ghost" href="https://github.com/weijianguizhou/Proto" target="_blank" rel="noopener">
+          查看源码
+        </a>
+      </div>
+      <p class="meta">v0.1.0 · Windows 10/11 64 位 · 源码支持 Linux 构建</p>
+    </div>
+    <figure class="hero-shot">
+      <img src="screenshot.png" alt="Proto 显示 Unitree Go2 机器狗模型">
+      <figcaption>读取 MuJoCo Menagerie 的 Unitree Go2 模型</figcaption>
+    </figure>
+  </section>
+
+  <section id="features" class="section">
+    <p class="section-kicker">功能</p>
+    <h2>为动力学研究准备的可视化底座</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>主流模型格式</h3>
+        <p>读取 URDF、MJCF（MuJoCo），以及 OBJ / STL 网格；支持 <code>package://</code>、<code>file://</code> 与相对路径。</p>
+      </article>
+      <article class="card">
+        <h3>多体装配</h3>
+        <p>解析关节树，在零位姿装配连杆与视觉几何，支持 mesh、box、cylinder、capsule、sphere、ellipsoid 与材质颜色。</p>
+      </article>
+      <article class="card">
+        <h3>交互式 3D 视图</h3>
+        <p>旋转、缩放、平移，适配视图，前 / 后 / 左 / 右 / 顶 / 底 / 等轴测七个预设视角，网格与坐标轴可随时开关。</p>
+      </article>
+      <article class="card">
+        <h3>拖拽即开</h3>
+        <p>把模型文件直接拖进窗口即可加载；常用操作都有快捷键，<code>R</code> 适配、<code>G</code> 网格、<code>A</code> 坐标轴。</p>
+      </article>
+      <article class="card">
+        <h3>命令行与截图</h3>
+        <p><code>--screenshot</code>、<code>--screenshot-window</code>、<code>--view</code> 支持批量渲染与无界面验证，方便写论文配图。</p>
+      </article>
+      <article class="card">
+        <h3>Windows 深适配</h3>
+        <p>Qt 6 + VTK 9，中文路径与 UTF-8 全链路支持，提供免安装 zip，解压即用。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="start" class="section">
+    <p class="section-kicker">快速开始</p>
+    <h2>三步看到你的模型</h2>
+    <div class="start-layout">
+      <ol class="steps">
+        <li><span>1</span>从 <a href="https://github.com/weijianguizhou/Proto/releases/latest">Releases</a> 下载 <code>Proto-v0.1.0-win64.zip</code> 并解压。</li>
+        <li><span>2</span>双击 <code>proto.exe</code>，把 URDF 或 MJCF 文件拖进窗口。</li>
+        <li><span>3</span>或者用命令行直接打开示例模型：</li>
+      </ol>
+      <pre class="code"><code>proto.exe examples\unitree_go2\go2.xml</code></pre>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <p class="section-kicker">下载</p>
+    <h2>获取 Proto</h2>
+    <div class="download-grid">
+      <article class="download-card accent">
+        <div>
+          <h3>Windows 64 位</h3>
+          <p>免安装 zip，适用于 Windows 10 / 11。包含示例模型与运行说明。</p>
+        </div>
+        <a class="btn primary" href="https://github.com/weijianguizhou/Proto/releases/latest">前往下载</a>
+      </article>
+      <article class="download-card">
+        <div>
+          <h3>源代码</h3>
+          <p>CMake 工程，Linux（Debian 13）与 Windows（Qt 6 + MinGW）构建说明见 README。</p>
+        </div>
+        <a class="btn ghost" href="https://github.com/weijianguizhou/Proto" target="_blank" rel="noopener">GitHub 仓库</a>
+      </article>
+    </div>
+    <p class="download-note">
+      更新记录见 <a href="https://github.com/weijianguizhou/Proto/blob/main/CHANGELOG.md">CHANGELOG.md</a>；
+      遇到问题请到 <a href="https://github.com/weijianguizhou/Proto/issues">Issues</a> 反馈。
+    </p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="brand small">
+      <img src="logo.png" alt="">
+      <span>Proto</span>
+    </div>
+    <p>面向多体系统动力学的模型显示与后处理平台。</p>
+    <div class="footer-links">
+      <a href="https://github.com/weijianguizhou/Proto">GitHub</a>
+      <a href="https://github.com/weijianguizhou/Proto/releases">Releases</a>
+      <a href="https://github.com/weijianguizhou/Proto/issues">Issues</a>
+    </div>
+    <p class="copyright">© 2026 Proto</p>
+  </div>
+</footer>
+
+</body>
+</html>
