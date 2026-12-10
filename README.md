@@ -1,4 +1,8 @@
-# Proto 项目简介
+<p align="center">
+  <img src="resources/icons/proto.png" alt="Proto logo" width="150">
+</p>
+
+<h1 align="center">Proto 项目简介</h1>
 
 本项目旨在构建一个面向多体系统动力学求解器的实时模型显示与后处理平台。
 
