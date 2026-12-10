@@ -12,11 +12,13 @@
 
 ![Unitree Go2](docs/screenshot.png)
 
-- 基于 Qt + VTK 的桌面窗口，内嵌 3D 视图（旋转 / 缩放 / 平移、适配视图、网格、坐标轴）；
+- 基于 Qt + VTK 的桌面窗口，带图标工具栏：打开 URDF / 网格、适配视图、前/后/左/右/顶/底/等轴测视角、网格与坐标轴开关；
+- 内嵌 3D 视图（旋转 / 缩放 / 平移），支持拖拽文件打开；
+- 快捷键：`R` 适配视图，`G` 网格，`A` 坐标轴，`Ctrl+1`…`Ctrl+7` 切换视角；
 - 打开 URDF：解析 `<visual>`（mesh / box / cylinder / sphere）、材质颜色，并按关节树在零位姿装配；
 - 打开 OBJ / STL：作为独立网格显示；
 - 支持 `package://`、`file://` 和相对路径的网格解析；
-- 支持拖拽文件打开，以及 `--screenshot <png>` 离屏截图（用于测试）。
+- 提供 `--screenshot`、`--screenshot-window`、`--view` 参数，便于无界面验证与截图。
 
 尚未包含：CSV 回放、动画、关节交互、MJCF、STEP、DAE、实时数据流。
 

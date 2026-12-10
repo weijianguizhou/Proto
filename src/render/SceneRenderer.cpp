@@ -266,10 +266,13 @@ void SceneRenderer::clear() {
     lastError_.clear();
 }
 
-void SceneRenderer::fitCamera() {
+bool SceneRenderer::computeModelBounds(double center[3], double& diagonal) const {
     if (actors_.empty()) {
-        renderer_->ResetCamera();
-        return;
+        center[0] = 0.0;
+        center[1] = 0.0;
+        center[2] = 0.0;
+        diagonal = 1.0;
+        return false;
     }
 
     constexpr double inf = std::numeric_limits<double>::infinity();
@@ -285,22 +288,96 @@ void SceneRenderer::fitCamera() {
         bounds[5] = std::max(bounds[5], actorBounds[5]);
     }
 
-    const double center[3] = {
-        (bounds[0] + bounds[1]) * 0.5,
-        (bounds[2] + bounds[3]) * 0.5,
-        (bounds[4] + bounds[5]) * 0.5,
-    };
+    center[0] = (bounds[0] + bounds[1]) * 0.5;
+    center[1] = (bounds[2] + bounds[3]) * 0.5;
+    center[2] = (bounds[4] + bounds[5]) * 0.5;
+
     const double dx = bounds[1] - bounds[0];
     const double dy = bounds[3] - bounds[2];
     const double dz = bounds[5] - bounds[4];
-    const double diagonal = std::sqrt(dx * dx + dy * dy + dz * dz);
-    const double distance = std::max(diagonal * 1.6, 1.0);
+    diagonal = std::sqrt(dx * dx + dy * dy + dz * dz);
+    return true;
+}
+
+void SceneRenderer::fitCamera() {
+    double center[3];
+    double diagonal = 0.0;
+    computeModelBounds(center, diagonal);
+    const double distance = std::max(diagonal * 2.0, 1.2);
+
+    vtkCamera* camera = renderer_->GetActiveCamera();
+    double direction[3] = {0.0, 0.0, -1.0};
+    camera->GetDirectionOfProjection(direction);
+
+    camera->SetFocalPoint(center[0], center[1], center[2]);
+    camera->SetPosition(center[0] - direction[0] * distance, center[1] - direction[1] * distance,
+                        center[2] - direction[2] * distance);
+    renderer_->ResetCameraClippingRange();
+}
+
+void SceneRenderer::setView(ViewPreset preset) {
+    double center[3];
+    double diagonal = 0.0;
+    computeModelBounds(center, diagonal);
+    const double distance = std::max(diagonal * 2.0, 1.2);
+
+    double direction[3] = {0.75, -0.95, 0.65};
+    double up[3] = {0.0, 0.0, 1.0};
+
+    switch (preset) {
+    case ViewPreset::Front:
+        direction[0] = 1.0;
+        direction[1] = 0.0;
+        direction[2] = 0.0;
+        break;
+    case ViewPreset::Back:
+        direction[0] = -1.0;
+        direction[1] = 0.0;
+        direction[2] = 0.0;
+        break;
+    case ViewPreset::Left:
+        direction[0] = 0.0;
+        direction[1] = 1.0;
+        direction[2] = 0.0;
+        break;
+    case ViewPreset::Right:
+        direction[0] = 0.0;
+        direction[1] = -1.0;
+        direction[2] = 0.0;
+        break;
+    case ViewPreset::Top:
+        direction[0] = 0.0;
+        direction[1] = 0.0;
+        direction[2] = 1.0;
+        up[0] = 0.0;
+        up[1] = 1.0;
+        up[2] = 0.0;
+        break;
+    case ViewPreset::Bottom:
+        direction[0] = 0.0;
+        direction[1] = 0.0;
+        direction[2] = -1.0;
+        up[0] = 0.0;
+        up[1] = -1.0;
+        up[2] = 0.0;
+        break;
+    case ViewPreset::Isometric:
+        break;
+    }
+
+    const double length = std::sqrt(direction[0] * direction[0] + direction[1] * direction[1] +
+                                    direction[2] * direction[2]);
+    if (length > 1e-9) {
+        direction[0] /= length;
+        direction[1] /= length;
+        direction[2] /= length;
+    }
 
     vtkCamera* camera = renderer_->GetActiveCamera();
     camera->SetFocalPoint(center[0], center[1], center[2]);
-    camera->SetPosition(center[0] + distance * 0.75, center[1] - distance * 0.95,
-                        center[2] + distance * 0.65);
-    camera->SetViewUp(0.0, 0.0, 1.0);
+    camera->SetPosition(center[0] + direction[0] * distance, center[1] + direction[1] * distance,
+                        center[2] + direction[2] * distance);
+    camera->SetViewUp(up[0], up[1], up[2]);
     renderer_->ResetCameraClippingRange();
 }
 

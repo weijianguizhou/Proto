@@ -41,11 +41,14 @@ find_package(tinyxml2 CONFIG REQUIRED)
 
 add_executable(proto
     src/main.cpp
+    src/app/IconFactory.cpp
+    src/app/IconFactory.h
     src/app/MainWindow.cpp
     src/app/MainWindow.h
     src/core/Model.cpp
     src/core/Model.h
     src/core/Transform.h
+    src/core/ViewPreset.h
     src/io/MeshLoader.cpp
     src/io/MeshLoader.h
     src/io/PathResolver.cpp

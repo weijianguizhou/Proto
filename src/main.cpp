@@ -50,6 +50,7 @@ int main(int argc, char** argv) {
 
     QString screenshotPath;
     QString windowScreenshotPath;
+    QString viewName;
     QStringList files;
     for (int i = 1; i < argc; ++i) {
         const QString argument = QString::fromLocal8Bit(argv[i]);
@@ -57,6 +58,8 @@ int main(int argc, char** argv) {
             screenshotPath = QString::fromLocal8Bit(argv[++i]);
         } else if (argument == QStringLiteral("--screenshot-window") && i + 1 < argc) {
             windowScreenshotPath = QString::fromLocal8Bit(argv[++i]);
+        } else if (argument == QStringLiteral("--view") && i + 1 < argc) {
+            viewName = QString::fromLocal8Bit(argv[++i]);
         } else {
             files.append(argument);
         }
@@ -67,6 +70,9 @@ int main(int argc, char** argv) {
 
     if (!files.isEmpty()) {
         window.openFile(files.first());
+    }
+    if (!viewName.isEmpty()) {
+        window.setViewByName(viewName);
     }
 
     if (!screenshotPath.isEmpty() || !windowScreenshotPath.isEmpty()) {

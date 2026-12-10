@@ -1,6 +1,7 @@
 #pragma once
 
 #include "core/Model.h"
+#include "core/ViewPreset.h"
 
 #include <vtkActor.h>
 #include <vtkSmartPointer.h>
@@ -34,6 +35,7 @@ public:
 
     void clear();
     void fitCamera();
+    void setView(ViewPreset preset);
 
     void setGridVisible(bool visible);
     void setAxesVisible(bool visible);
@@ -45,6 +47,7 @@ public:
 private:
     void setupScene();
     vtkSmartPointer<vtkPolyData> makePrimitive(const Geometry& geometry);
+    bool computeModelBounds(double center[3], double& diagonal) const;
 
     vtkSmartPointer<vtkRenderer> renderer_;
     vtkRenderWindow* window_{nullptr};
