@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<robot name="primitives">
+  <material name="red"><color rgba="0.9 0.25 0.2 1"/></material>
+  <material name="green"><color rgba="0.2 0.8 0.35 1"/></material>
+  <material name="blue"><color rgba="0.2 0.45 0.9 1"/></material>
+
+  <link name="base">
+    <visual>
+      <origin xyz="0 0 0.2" rpy="0 0 0"/>
+      <geometry><box size="0.5 0.3 0.2"/></geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+
+  <link name="cylinder">
+    <visual>
+      <origin xyz="0.5 0 0.25" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.1" length="0.4"/></geometry>
+      <material name="green"/>
+    </visual>
+  </link>
+
+  <link name="sphere">
+    <visual>
+      <origin xyz="-0.5 0 0.2" rpy="0 0 0"/>
+      <geometry><sphere radius="0.15"/></geometry>
+      <material name="blue"/>
+    </visual>
+  </link>
+
+  <joint name="base_to_cylinder" type="fixed">
+    <parent link="base"/>
+    <child link="cylinder"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="base_to_sphere" type="fixed">
+    <parent link="base"/>
+    <child link="sphere"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+</robot>

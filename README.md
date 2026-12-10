@@ -8,7 +8,65 @@
 - 读取求解器生成的结果（CSV 格式）并进行后处理，展示多体模型的运动；
 - 与多体系统动力学求解器或纯运动学求解器协同运行，实时呈现模型的运动。
 
+## 当前进度（v0.1）
+
+![Unitree Go2](docs/screenshot.png)
+
+- 基于 Qt + VTK 的桌面窗口，内嵌 3D 视图（旋转 / 缩放 / 平移、适配视图、网格、坐标轴）；
+- 打开 URDF：解析 `<visual>`（mesh / box / cylinder / sphere）、材质颜色，并按关节树在零位姿装配；
+- 打开 OBJ / STL：作为独立网格显示；
+- 支持 `package://`、`file://` 和相对路径的网格解析；
+- 支持拖拽文件打开，以及 `--screenshot <png>` 离屏截图（用于测试）。
+
+尚未包含：CSV 回放、动画、关节交互、MJCF、STEP、DAE、实时数据流。
+
+## 构建（Debian 13）
+
+依赖：
+
+```bash
+sudo apt install build-essential cmake ninja-build \
+    qtbase5-dev libqt5opengl5-dev libvtk9-dev libvtk9-qt-dev libtinyxml2-dev
+```
+
+> 说明：Debian 13 的 `libvtk9-qt-dev` 是基于 **Qt5** 构建的，因此 v0.1 使用
+> Qt5 + QVTK。应用代码刻意避免 Qt5 专有 API，后续将 VTK 用 Qt6 重新构建后
+> 可以较容易地迁移到 Qt6。
+
+构建与运行：
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+./build/proto examples/unitree_go2/go2.urdf    # 或直接打开 .obj / .stl
+```
+
+无界面环境下可先验证 URDF 解析与零位姿装配：
+
+```bash
+./build/proto_urdf_check examples/unitree_go2/go2.urdf
+```
+
+## 示例模型
+
+`examples/unitree_go2/` 是宇树 Go2 的 visual-only 示例，网格为 OBJ，便于验证
+v0.1 的 URDF + OBJ 流程。来源与许可见该目录下的 `NOTICE.md` 和 `LICENSE`
+（BSD-3-Clause，Unitree Robotics / MuJoCo Menagerie）。
+
 ## 开发环境
 
-- **Linux 平台**：Debian 13，CMake 3.31.6，VTK 9，Ninja 1.12.1
+- **Linux 平台**：Debian 13，CMake 3.31.6，VTK 9.3，Ninja 1.12.1，Qt 5.15
 - **Windows 平台**：Windows 11，CMake 4.3.2，VTK 9，Ninja 1.13
+
+## 目录结构
+
+```
+src/
+  app/      Qt 主窗口
+  core/     不依赖 Qt/VTK 的模型、变换与零位姿装配
+  io/       URDF 解析、网格加载、路径解析
+  render/   VTK 场景与 actor 管理
+examples/   示例模型
+scripts/    示例 URDF 生成脚本
+tests/      无界面解析/装配检查
+```
