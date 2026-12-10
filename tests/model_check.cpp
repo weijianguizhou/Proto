@@ -1,5 +1,6 @@
 #include "io/MjcfParser.h"
 #include "io/ParseResult.h"
+#include "io/PathUtils.h"
 #include "io/UrdfParser.h"
 
 #include <algorithm>
@@ -9,10 +10,32 @@
 #include <string>
 #include <vector>
 
+#if defined(_WIN32)
+#include <windows.h>
+#include <shellapi.h>
+#endif
+
 namespace {
 
+std::filesystem::path modelPathFromArgs(int argc, char** argv) {
+#if defined(_WIN32)
+    // CommandLineToArgvW decodes the command line as UTF-16, so paths outside
+    // the ANSI code page (e.g. Chinese directories) still work.
+    int wideArgc = 0;
+    if (LPWSTR* wideArgv = CommandLineToArgvW(GetCommandLineW(), &wideArgc)) {
+        std::filesystem::path path;
+        if (wideArgc >= 2) {
+            path = wideArgv[1];
+        }
+        LocalFree(wideArgv);
+        return path;
+    }
+#endif
+    return argc >= 2 ? std::filesystem::path(argv[1]) : std::filesystem::path();
+}
+
 std::string lowerExtension(const std::filesystem::path& path) {
-    std::string extension = path.extension().string();
+    std::string extension = proto::pathToUtf8(path.extension());
     std::transform(extension.begin(), extension.end(), extension.begin(),
                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return extension;
@@ -26,7 +49,10 @@ int main(int argc, char** argv) {
         return 2;
     }
 
-    const std::filesystem::path path = argv[1];
+    const std::filesystem::path path = modelPathFromArgs(argc, argv);
+    if (path.empty()) {
+        return 2;
+    }
     const std::string extension = lowerExtension(path);
 
     proto::ParseResult result;

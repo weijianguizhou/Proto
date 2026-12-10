@@ -3,6 +3,7 @@
 #include "app/IconFactory.h"
 #include "io/MjcfParser.h"
 #include "io/ParseResult.h"
+#include "io/PathUtils.h"
 #include "io/UrdfParser.h"
 #include "render/SceneRenderer.h"
 
@@ -249,11 +250,11 @@ bool MainWindow::openFile(const QString& path) {
 }
 
 void MainWindow::loadUrdf(const QString& path) {
-    finishLoad(proto::parseUrdf(std::filesystem::path(path.toStdString())));
+    finishLoad(proto::parseUrdf(proto::pathFromUtf8(path.toStdString())));
 }
 
 void MainWindow::loadMjcf(const QString& path) {
-    finishLoad(proto::parseMjcf(std::filesystem::path(path.toStdString())));
+    finishLoad(proto::parseMjcf(proto::pathFromUtf8(path.toStdString())));
 }
 
 void MainWindow::finishLoad(const proto::ParseResult& result) {
@@ -289,7 +290,7 @@ void MainWindow::finishLoad(const proto::ParseResult& result) {
 }
 
 void MainWindow::loadObj(const QString& path) {
-    if (!scene_->addSingleMesh(std::filesystem::path(path.toStdString()))) {
+    if (!scene_->addSingleMesh(proto::pathFromUtf8(path.toStdString()))) {
         QMessageBox::critical(this, tr("加载失败"), QString::fromStdString(scene_->lastError()));
         return;
     }

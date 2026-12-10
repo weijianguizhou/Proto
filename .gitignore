@@ -1,6 +1,7 @@
 # 构建目录
 build/
 out/
+.deps/
 cmake-build-*/
 CMakeFiles/
 CMakeCache.txt

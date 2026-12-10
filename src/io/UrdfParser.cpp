@@ -1,6 +1,7 @@
 #include "io/UrdfParser.h"
 
 #include "io/PathResolver.h"
+#include "io/PathUtils.h"
 
 #include <tinyxml2.h>
 
@@ -64,10 +65,12 @@ void addWarning(Model& model, const std::string& message) { model.warnings.push_
 ParseResult parseUrdf(const std::filesystem::path& path) {
     ParseResult result;
 
+    // Read through std::filesystem so non-ASCII (e.g. Chinese) paths work on
+    // Windows, where tinyxml2's LoadFile() would receive a UTF-8 narrow path.
+    const std::string xml = readTextFile(path);
     tinyxml2::XMLDocument document;
-    const tinyxml2::XMLError loadError = document.LoadFile(path.string().c_str());
-    if (loadError != tinyxml2::XML_SUCCESS) {
-        result.error = "无法打开 URDF 文件：" + path.string();
+    if (xml.empty() || document.Parse(xml.data(), xml.size()) != tinyxml2::XML_SUCCESS) {
+        result.error = "无法打开 URDF 文件：" + pathToUtf8(path);
         return result;
     }
 
@@ -77,7 +80,7 @@ ParseResult parseUrdf(const std::filesystem::path& path) {
         return result;
     }
 
-    result.model.name = attribute(robot, "name", path.stem().string());
+    result.model.name = attribute(robot, "name", pathToUtf8(path.stem()));
     const PathResolver resolver(path.parent_path().empty() ? std::filesystem::path(".")
                                                            : path.parent_path());
 
@@ -137,7 +140,7 @@ ParseResult parseUrdf(const std::filesystem::path& path) {
                     continue;
                 }
                 visual.geometry.type = GeometryType::Mesh;
-                visual.geometry.meshPath = resolved->string();
+                visual.geometry.meshPath = pathToUtf8(*resolved);
                 visual.geometry.scale = parseVec3(mesh->Attribute("scale"), Vec3{1.0, 1.0, 1.0});
                 parsed = true;
             } else if (XMLElement* box = geometry->FirstChildElement("box")) {

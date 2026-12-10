@@ -2,6 +2,8 @@
 
 #include "io/PathResolver.h"
 
+#include "io/PathUtils.h"
+
 #include <tinyxml2.h>
 
 #include <cmath>
@@ -234,9 +236,10 @@ struct MeshAsset {
 ParseResult parseMjcf(const std::filesystem::path& path) {
     ParseResult result;
 
+    const std::string xml = readTextFile(path);
     tinyxml2::XMLDocument document;
-    if (document.LoadFile(path.string().c_str()) != tinyxml2::XML_SUCCESS) {
-        result.error = "无法打开 MJCF 文件：" + path.string();
+    if (xml.empty() || document.Parse(xml.data(), xml.size()) != tinyxml2::XML_SUCCESS) {
+        result.error = "无法打开 MJCF 文件：" + pathToUtf8(path);
         return result;
     }
 
@@ -246,7 +249,7 @@ ParseResult parseMjcf(const std::filesystem::path& path) {
         return result;
     }
 
-    result.model.name = attribute(mujoco, "model", path.stem().string());
+    result.model.name = attribute(mujoco, "model", pathToUtf8(path.stem()));
 
     const std::filesystem::path xmlDir =
         path.parent_path().empty() ? std::filesystem::path(".") : path.parent_path();
@@ -289,7 +292,7 @@ ParseResult parseMjcf(const std::filesystem::path& path) {
             std::string name = attribute(mesh, "name");
             if (name.empty()) {
                 // MuJoCo names unnamed meshes after the file stem.
-                name = std::filesystem::path(meshAsset.file).stem().string();
+                name = pathToUtf8(pathFromUtf8(meshAsset.file).stem());
             }
             meshes[name] = meshAsset;
         }
@@ -308,11 +311,11 @@ ParseResult parseMjcf(const std::filesystem::path& path) {
     }
 
     const auto resolveMeshFile = [&](const std::string& file) -> std::optional<std::filesystem::path> {
-        std::filesystem::path relative = file;
+        std::filesystem::path relative = pathFromUtf8(file);
         if (!meshDirectory.empty()) {
-            relative = std::filesystem::path(meshDirectory) / relative;
+            relative = pathFromUtf8(meshDirectory) / relative;
         }
-        return resolver.resolve(relative.string());
+        return resolver.resolve(pathToUtf8(relative));
     };
 
     XMLElement* worldbody = mujoco->FirstChildElement("worldbody");
@@ -394,7 +397,7 @@ ParseResult parseMjcf(const std::filesystem::path& path) {
                     continue;
                 }
                 visual.geometry.type = GeometryType::Mesh;
-                visual.geometry.meshPath = resolved->string();
+                visual.geometry.meshPath = pathToUtf8(*resolved);
                 visual.geometry.scale = assetIt->second.scale;
             } else if (type == "box") {
                 const Vec3 half = parseVec3(geom->Attribute("size"), Vec3{0.5, 0.5, 0.5});

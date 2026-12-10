@@ -24,8 +24,7 @@ void applyUIFont() {
         QStringLiteral("SimHei"),
     };
 
-    QFontDatabase database;
-    const QStringList families = database.families();
+    const QStringList families = QFontDatabase::families();
     for (const QString& family : preferred) {
         if (families.contains(family)) {
             QFont font = QApplication::font();
@@ -52,14 +51,17 @@ int main(int argc, char** argv) {
     QString windowScreenshotPath;
     QString viewName;
     QStringList files;
-    for (int i = 1; i < argc; ++i) {
-        const QString argument = QString::fromLocal8Bit(argv[i]);
-        if (argument == QStringLiteral("--screenshot") && i + 1 < argc) {
-            screenshotPath = QString::fromLocal8Bit(argv[++i]);
-        } else if (argument == QStringLiteral("--screenshot-window") && i + 1 < argc) {
-            windowScreenshotPath = QString::fromLocal8Bit(argv[++i]);
-        } else if (argument == QStringLiteral("--view") && i + 1 < argc) {
-            viewName = QString::fromLocal8Bit(argv[++i]);
+    // QCoreApplication::arguments() is decoded from GetCommandLineW on Windows,
+    // so Chinese/Unicode paths survive; raw argv is in the ANSI code page there.
+    const QStringList arguments = QCoreApplication::arguments();
+    for (int i = 1; i < arguments.size(); ++i) {
+        const QString& argument = arguments.at(i);
+        if (argument == QStringLiteral("--screenshot") && i + 1 < arguments.size()) {
+            screenshotPath = arguments.at(++i);
+        } else if (argument == QStringLiteral("--screenshot-window") && i + 1 < arguments.size()) {
+            windowScreenshotPath = arguments.at(++i);
+        } else if (argument == QStringLiteral("--view") && i + 1 < arguments.size()) {
+            viewName = arguments.at(++i);
         } else {
             files.append(argument);
         }

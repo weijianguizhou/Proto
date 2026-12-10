@@ -1,7 +1,15 @@
 #include "io/PathResolver.h"
 
+#include "io/PathUtils.h"
+
 #include <cstdlib>
 #include <sstream>
+
+#if defined(_WIN32)
+#define PROTO_PATH_LIST_SEPARATOR ';'
+#else
+#define PROTO_PATH_LIST_SEPARATOR ':'
+#endif
 
 namespace proto {
 namespace {
@@ -18,13 +26,57 @@ std::string trim(const std::string& value) {
 void splitPaths(const std::string& value, std::vector<std::filesystem::path>& out) {
     std::stringstream stream(value);
     std::string item;
-    while (std::getline(stream, item, ':')) {
+    while (std::getline(stream, item, PROTO_PATH_LIST_SEPARATOR)) {
         item = trim(item);
         if (!item.empty()) {
-            out.emplace_back(item);
+            out.push_back(pathFromUtf8(item));
         }
     }
 }
+
+// Convert %20-style escapes used by file:// URIs.
+std::string decodePercentEscapes(const std::string& value) {
+    std::string decoded;
+    decoded.reserve(value.size());
+    for (std::size_t i = 0; i < value.size(); ++i) {
+        if (value[i] == '%' && i + 2 < value.size()) {
+            const auto hexValue = [](char c) -> int {
+                if (c >= '0' && c <= '9') {
+                    return c - '0';
+                }
+                if (c >= 'a' && c <= 'f') {
+                    return c - 'a' + 10;
+                }
+                if (c >= 'A' && c <= 'F') {
+                    return c - 'A' + 10;
+                }
+                return -1;
+            };
+            const int high = hexValue(value[i + 1]);
+            const int low = hexValue(value[i + 2]);
+            if (high >= 0 && low >= 0) {
+                decoded.push_back(static_cast<char>((high << 4) | low));
+                i += 2;
+                continue;
+            }
+        }
+        decoded.push_back(value[i]);
+    }
+    return decoded;
+}
+
+#if defined(_WIN32)
+// "file:///C:/model/foo.obj" becomes "/C:/model/foo.obj" after stripping the
+// scheme; Windows expects "C:/model/foo.obj".
+std::string stripWindowsDriveSlash(const std::string& path) {
+    if (path.size() >= 3 && path[0] == '/' && path[1] != '/' &&
+        ((path[1] >= 'A' && path[1] <= 'Z') || (path[1] >= 'a' && path[1] <= 'z')) &&
+        path[2] == ':') {
+        return path.substr(1);
+    }
+    return path;
+}
+#endif
 
 } // namespace
 
@@ -41,7 +93,7 @@ PathResolver::PathResolver(std::filesystem::path urdfDir) : urdfDir_(std::move(u
         dir = dir.parent_path();
     }
 
-    if (const char* env = std::getenv("PROTO_PACKAGE_PATHS")) {
+    if (const std::string env = envUtf8("PROTO_PACKAGE_PATHS"); !env.empty()) {
         splitPaths(env, packageRoots_);
     }
 }
@@ -65,14 +117,18 @@ std::optional<std::filesystem::path> PathResolver::resolve(const std::string& ur
         const std::string package = rest.substr(0, slash);
         const std::string relative = rest.substr(slash + 1);
         for (const auto& root : packageRoots_) {
-            candidates.push_back(root / package / relative);
+            candidates.push_back(root / pathFromUtf8(package) / pathFromUtf8(relative));
         }
     } else {
         std::filesystem::path path;
         if (cleaned.rfind("file://", 0) == 0) {
-            path = cleaned.substr(std::string("file://").size());
+            std::string local = decodePercentEscapes(cleaned.substr(std::string("file://").size()));
+#if defined(_WIN32)
+            local = stripWindowsDriveSlash(local);
+#endif
+            path = pathFromUtf8(local);
         } else {
-            path = cleaned;
+            path = pathFromUtf8(cleaned);
         }
         if (path.is_absolute()) {
             candidates.push_back(path);

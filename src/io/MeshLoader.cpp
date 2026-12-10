@@ -1,5 +1,7 @@
 #include "io/MeshLoader.h"
 
+#include "io/PathUtils.h"
+
 #include <vtkNew.h>
 #include <vtkOBJReader.h>
 #include <vtkPointData.h>
@@ -13,7 +15,7 @@ namespace proto {
 namespace {
 
 std::string lowerExtension(const std::filesystem::path& path) {
-    std::string extension = path.extension().string();
+    std::string extension = pathToUtf8(path.extension());
     std::transform(extension.begin(), extension.end(), extension.begin(),
                    [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
     return extension;
@@ -38,7 +40,7 @@ vtkSmartPointer<vtkPolyData> MeshLoader::load(const std::filesystem::path& path)
 
     std::error_code error;
     const std::filesystem::path absolute = std::filesystem::absolute(path, error);
-    const std::string key = (error ? path : absolute).generic_string();
+    const std::string key = pathToUtf8(error ? path : absolute);
 
     const auto cached = cache_.find(key);
     if (cached != cache_.end()) {

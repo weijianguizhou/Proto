@@ -1,0 +1,10 @@
+# Keep the repository text files normalized; Windows scripts and resource files
+# need CRLF to behave well in cmd.exe and windres.
+* text=auto
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.rc text eol=crlf
+*.ico binary
+*.png binary
+*.jpg binary

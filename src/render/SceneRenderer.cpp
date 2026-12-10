@@ -1,6 +1,7 @@
 #include "render/SceneRenderer.h"
 
 #include "io/MeshLoader.h"
+#include "io/PathUtils.h"
 
 #include <vtkAxesActor.h>
 #include <vtkCamera.h>
@@ -212,7 +213,7 @@ bool SceneRenderer::addModel(const Model& model) {
                     ++skipped;
                     continue;
                 }
-                polyData = meshLoader_->load(visual.geometry.meshPath);
+                polyData = meshLoader_->load(pathFromUtf8(visual.geometry.meshPath));
                 if (polyData == nullptr) {
                     ++skipped;
                     if (!meshLoader_->lastError().empty()) {
