@@ -135,6 +135,16 @@ Windows 适配要点：
 OBJ，便于对比验证两条导入路径。来源与许可见该目录下的 `NOTICE.md` 和
 `LICENSE`（BSD-3-Clause，Unitree Robotics / MuJoCo Menagerie）。
 
+## 许可证
+
+本项目以 MIT 许可证发布，详见 [LICENSE](LICENSE)。
+
+发布包中包含 Qt、VTK、tinyxml2 与 MinGW 运行时等第三方组件，各组件的许可证与合规说明见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)，许可证全文收录在 [licenses/](licenses/)。
+
+示例模型 `examples/unitree_go2/` 来自 MuJoCo Menagerie，采用 BSD-3-Clause，详见该目录下的
+`LICENSE` 与 `NOTICE.md`。
+
 ## 开发环境
 
 - **Linux 平台**：Debian 13，CMake 3.31.6，VTK 9.3，Ninja 1.12.1，Qt 5.15

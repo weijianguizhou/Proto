@@ -11,8 +11,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$Version,
-    [string]$BuildDir = (Join-Path $PSScriptRoot '..\build'),
-    [string]$DistDir = (Join-Path $PSScriptRoot '..\dist'),
+    [string]$BuildDir = '',
+    [string]$DistDir = '',
     [string]$QtDir = '',
     [string]$VtkRuntimeDir = '',
     [switch]$NoZip
@@ -22,6 +22,8 @@ $ErrorActionPreference = 'Stop'
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $Version = $Version.TrimStart('v', 'V')
+if (-not $BuildDir) { $BuildDir = Join-Path $repo 'build' }
+if (-not $DistDir) { $DistDir = Join-Path $repo 'dist' }
 $BuildDir = (Resolve-Path $BuildDir).Path
 $exe = Join-Path $BuildDir 'proto.exe'
 if (-not (Test-Path $exe)) {
@@ -105,31 +107,13 @@ if (-not (Get-ChildItem $stage -Filter '*vtk*.dll' -ErrorAction SilentlyContinue
 # 5. Example models so the zip is usable right after extraction.
 Copy-Item (Join-Path $repo 'examples') $stage -Recurse
 
-# 6. A short getting-started note for end users.
-$readme = @"
-Proto v$Version - 面向多体系统动力学的模型显示与后处理平台
+# 6. License and third-party notices (Qt LGPL, VTK BSD, tinyxml2, MinGW runtime).
+Copy-Item (Join-Path $repo 'LICENSE') $stage
+Copy-Item (Join-Path $repo 'THIRD_PARTY_NOTICES.md') $stage
+Copy-Item (Join-Path $repo 'licenses') $stage -Recurse
 
-系统要求
-  Windows 10 / 11 64 位
-
-运行
-  双击 proto.exe，或把 URDF / MJCF / OBJ / STL 文件拖进窗口。
-  命令行示例：proto.exe examples\unitree_go2\go2.xml
-
-常用命令行参数
-  --screenshot <png>         渲染并保存视图截图
-  --screenshot-window <png>  保存整个窗口截图
-  --view <名称>              指定初始视角
-
-快捷键
-  R  适配视图      G  网格开关      A  坐标轴开关
-  Ctrl+1 ... Ctrl+7  前/后/左/右/顶/底/等轴测视角
-
-项目主页
-  https://github.com/weijianguizhou/Proto
-发布与更新
-  https://github.com/weijianguizhou/Proto/releases
-"@
+# 7. A short getting-started note for end users (UTF-8 template kept outside the script).
+$readme = (Get-Content (Join-Path $repo 'scripts\package_readme.txt') -Raw -Encoding UTF8).Replace('{{VERSION}}', $Version)
 Set-Content -Path (Join-Path $stage 'README.txt') -Value $readme -Encoding UTF8
 
 $staged = Get-ChildItem $stage -Recurse -File | Measure-Object Length -Sum
