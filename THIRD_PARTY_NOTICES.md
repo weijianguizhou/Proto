@@ -29,6 +29,8 @@ Proto 以**动态链接**方式使用 Qt，发布包中附带未修改的 Qt DLL
 
 Qt 官方合规说明：<https://www.qt.io/licensing/open-source-lgpl-obligations>。
 
+Qt 官方二进制本身还包含若干第三方组件（如 PCRE2、zlib、libpng、FreeType、HarfBuzz 等），它们以各自许可证随 Qt 分发。Qt 安装目录的 `Licenses/` 目录以及 <https://doc.qt.io/qt-6/licensing.html> 提供了完整列表与许可文本；发布包中的 Qt DLL 为未修改的官方二进制。
+
 ## 其他说明
 
 - 在 Debian 上构建时，Qt 5.15 与 VTK 9.3 来自系统软件包，按对应发行版的许可证分发。
