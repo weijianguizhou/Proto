@@ -19,6 +19,7 @@
 #include <vtkSphereSource.h>
 #include <vtkTransform.h>
 #include <vtkTransformPolyDataFilter.h>
+#include <vtkVersion.h>
 
 #include <algorithm>
 #include <cmath>
@@ -170,7 +171,9 @@ vtkSmartPointer<vtkPolyData> SceneRenderer::makePrimitive(const Geometry& geomet
         source->SetResolution(48);
         source->CappingOn();
         if (geometry.type == GeometryType::Capsule) {
+#if VTK_VERSION_NUMBER >= VTK_VERSION_CHECK(9, 3, 0)
             source->SetCapsuleCap(true);
+#endif
         }
         source->Update();
 
