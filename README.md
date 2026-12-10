@@ -29,6 +29,14 @@ sudo apt install build-essential cmake ninja-build \
     qtbase5-dev libqt5opengl5-dev libvtk9-dev libvtk9-qt-dev libtinyxml2-dev
 ```
 
+中文界面需要系统里有 CJK 字体。Debian 默认最小安装可能没有，表现为菜单/状态栏显示方块：
+
+```bash
+sudo apt install fonts-wqy-microhei   # 或 fonts-noto-cjk
+```
+
+程序启动时会自动从已安装字体中选择一个中文字体。
+
 > 说明：Debian 13 的 `libvtk9-qt-dev` 是基于 **Qt5** 构建的，因此 v0.1 使用
 > Qt5 + QVTK。应用代码刻意避免 Qt5 专有 API，后续将 VTK 用 Qt6 重新构建后
 > 可以较容易地迁移到 Qt6。

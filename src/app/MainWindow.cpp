@@ -220,6 +220,10 @@ void MainWindow::saveScreenshot(const QString& path) {
     writer->Write();
 }
 
+void MainWindow::saveWindowScreenshot(const QString& path) {
+    grab().save(path);
+}
+
 void MainWindow::showWarnings(const QStringList& warnings) {
     QMessageBox box(this);
     box.setIcon(QMessageBox::Warning);

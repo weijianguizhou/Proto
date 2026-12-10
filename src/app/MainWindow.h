@@ -22,6 +22,7 @@ public:
 
     bool openFile(const QString& path);
     void saveScreenshot(const QString& path);
+    void saveWindowScreenshot(const QString& path);
 
 protected:
     void dragEnterEvent(QDragEnterEvent* event) override;
